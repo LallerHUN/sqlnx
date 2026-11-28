@@ -5,7 +5,7 @@ cmake_minimum_required(VERSION 3.21)
 
 project(sqlnx_install_test LANGUAGES CXX)
 
-find_package(sqlnx 0.7 REQUIRED)
+find_package(sqlnx 0.8 REQUIRED)
 message(STATUS "sqlnx ${sqlnx_VERSION} from ${sqlnx_DIR}, expected: ${sqlnx_EXPECTED}, string_view and optional: ${sqlnx_CXX17_TYPES}")
 
 add_executable(consumer consumer.cpp)
