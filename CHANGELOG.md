@@ -1,10 +1,41 @@
 # Changelog
 
-All notable changes to sqlitexx are listed here. The format is based on
-[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and sqlitexx follows
+All notable changes to sqlnx, called sqlitexx before 0.8.0, are listed here. The format is based on
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and sqlnx follows
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html): before 1.0, a minor version may break the API.
 
 ## [Unreleased]
+
+## [0.8.0] - 2026-11-28
+
+### Changed
+
+- The library is renamed from sqlitexx to sqlnx ("SQL, noexcept"), because about ten other C++ SQLite wrappers are
+  called sqlitexx. SQLite is its only database for now and gets a namespace of its own: everything is in
+  `sqlnx::sqlite`, except the field list for records (`sqlnx::field`, `sqlnx::fields`, `SQLNX_FIELDS`), which
+  doesn't depend on a database. Nothing else changes; to upgrade, rename:
+
+  | sqlitexx | sqlnx |
+  |---|---|
+  | `namespace sqlitexx` | `namespace sqlnx::sqlite` |
+  | `#include <sqlitexx/sqlitexx.hpp>` | `#include <sqlnx/sqlite.hpp>` |
+  | `#include <sqlitexx/database.hpp>` and the others | `#include <sqlnx/sqlite/database.hpp>` |
+  | `#include <sqlitexx/fields.hpp>` | `#include <sqlnx/fields.hpp>` |
+  | `SQLITEXX_FIELDS(...)`, `sqlitexx_fields()` | `SQLNX_FIELDS(...)`, `sqlnx_fields()` |
+  | `sqlitexx::field`, `sqlitexx::fields` | `sqlnx::field`, `sqlnx::fields` |
+  | `find_package(sqlitexx)`, `sqlitexx::sqlitexx` | `find_package(sqlnx)`, `sqlnx::sqlite` |
+  | the `SQLITEXX_*` CMake options and macros | `SQLNX_*` |
+
+  The repository moves to https://github.com/LallerHUN/sqlnx and the reference to https://lallerhun.github.io/sqlnx/.
+- Arguments bound in order must be one per parameter. Too few used to leave the rest NULL without an error, so
+  `db.execute("UPDATE user SET age = ? WHERE id = ?", 99)` succeeded and changed nothing; now it is a `range` error,
+  as too many already was. This covers `query`, `execute(sql, args...)`, `prepare(sql, args...)` and
+  `statement::bind` and `execute`. To bind only some parameters, use `bind_at` or `bind_named`.
+
+### Fixed
+
+- The README's Errors table and `error.hpp` didn't list `range`, the code of every mismatch between values and
+  statement.
 
 ## [0.7.1] - 2026-11-26
 
@@ -180,12 +211,13 @@ All notable changes to sqlitexx are listed here. The format is based on
 - CMake package for `find_package(sqlitexx)`, `FetchContent` and `add_subdirectory`. SQLite 3.54.1 is bundled, or
   the system SQLite is used with `SQLITEXX_USE_SYSTEM_SQLITE=ON`.
 
-[Unreleased]: https://github.com/LallerHUN/sqlitexx/compare/v0.7.1...develop
-[0.7.1]: https://github.com/LallerHUN/sqlitexx/compare/v0.7.0...v0.7.1
-[0.7.0]: https://github.com/LallerHUN/sqlitexx/compare/v0.6.0...v0.7.0
-[0.6.0]: https://github.com/LallerHUN/sqlitexx/compare/v0.5.0...v0.6.0
-[0.5.0]: https://github.com/LallerHUN/sqlitexx/compare/v0.4.0...v0.5.0
-[0.4.0]: https://github.com/LallerHUN/sqlitexx/compare/v0.3.0...v0.4.0
-[0.3.0]: https://github.com/LallerHUN/sqlitexx/compare/v0.2.0...v0.3.0
-[0.2.0]: https://github.com/LallerHUN/sqlitexx/compare/v0.1.0...v0.2.0
-[0.1.0]: https://github.com/LallerHUN/sqlitexx/releases/tag/v0.1.0
+[Unreleased]: https://github.com/LallerHUN/sqlnx/compare/v0.8.0...develop
+[0.8.0]: https://github.com/LallerHUN/sqlnx/compare/v0.7.1...v0.8.0
+[0.7.1]: https://github.com/LallerHUN/sqlnx/compare/v0.7.0...v0.7.1
+[0.7.0]: https://github.com/LallerHUN/sqlnx/compare/v0.6.0...v0.7.0
+[0.6.0]: https://github.com/LallerHUN/sqlnx/compare/v0.5.0...v0.6.0
+[0.5.0]: https://github.com/LallerHUN/sqlnx/compare/v0.4.0...v0.5.0
+[0.4.0]: https://github.com/LallerHUN/sqlnx/compare/v0.3.0...v0.4.0
+[0.3.0]: https://github.com/LallerHUN/sqlnx/compare/v0.2.0...v0.3.0
+[0.2.0]: https://github.com/LallerHUN/sqlnx/compare/v0.1.0...v0.2.0
+[0.1.0]: https://github.com/LallerHUN/sqlnx/releases/tag/v0.1.0
