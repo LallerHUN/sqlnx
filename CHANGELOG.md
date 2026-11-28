@@ -6,6 +6,8 @@ All notable changes to sqlnx, called sqlitexx before 0.8.0, are listed here. The
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-11-28
+
 ### Changed
 
 - The library is renamed from sqlitexx to sqlnx ("SQL, noexcept"), because about ten other C++ SQLite wrappers are
@@ -209,12 +211,13 @@ All notable changes to sqlnx, called sqlitexx before 0.8.0, are listed here. The
 - CMake package for `find_package(sqlitexx)`, `FetchContent` and `add_subdirectory`. SQLite 3.54.1 is bundled, or
   the system SQLite is used with `SQLITEXX_USE_SYSTEM_SQLITE=ON`.
 
-[Unreleased]: https://github.com/LallerHUN/sqlitexx/compare/v0.7.1...develop
-[0.7.1]: https://github.com/LallerHUN/sqlitexx/compare/v0.7.0...v0.7.1
-[0.7.0]: https://github.com/LallerHUN/sqlitexx/compare/v0.6.0...v0.7.0
-[0.6.0]: https://github.com/LallerHUN/sqlitexx/compare/v0.5.0...v0.6.0
-[0.5.0]: https://github.com/LallerHUN/sqlitexx/compare/v0.4.0...v0.5.0
-[0.4.0]: https://github.com/LallerHUN/sqlitexx/compare/v0.3.0...v0.4.0
-[0.3.0]: https://github.com/LallerHUN/sqlitexx/compare/v0.2.0...v0.3.0
-[0.2.0]: https://github.com/LallerHUN/sqlitexx/compare/v0.1.0...v0.2.0
-[0.1.0]: https://github.com/LallerHUN/sqlitexx/releases/tag/v0.1.0
+[Unreleased]: https://github.com/LallerHUN/sqlnx/compare/v0.8.0...develop
+[0.8.0]: https://github.com/LallerHUN/sqlnx/compare/v0.7.1...v0.8.0
+[0.7.1]: https://github.com/LallerHUN/sqlnx/compare/v0.7.0...v0.7.1
+[0.7.0]: https://github.com/LallerHUN/sqlnx/compare/v0.6.0...v0.7.0
+[0.6.0]: https://github.com/LallerHUN/sqlnx/compare/v0.5.0...v0.6.0
+[0.5.0]: https://github.com/LallerHUN/sqlnx/compare/v0.4.0...v0.5.0
+[0.4.0]: https://github.com/LallerHUN/sqlnx/compare/v0.3.0...v0.4.0
+[0.3.0]: https://github.com/LallerHUN/sqlnx/compare/v0.2.0...v0.3.0
+[0.2.0]: https://github.com/LallerHUN/sqlnx/compare/v0.1.0...v0.2.0
+[0.1.0]: https://github.com/LallerHUN/sqlnx/releases/tag/v0.1.0
