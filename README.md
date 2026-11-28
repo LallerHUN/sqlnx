@@ -1,6 +1,7 @@
 # sqlnx
 
-SQL, noexcept: a C++ wrapper for [SQLite](https://sqlite.org), for now its only database, in two layers:
+sqlnx ("SQL, noexcept") is a C++ wrapper for [SQLite](https://sqlite.org) where errors are values, never
+exceptions. It comes in two layers:
 
 - **A typed layer** where everything that can fail returns `expected<T, error>`. Calls chain with `and_then`,
   `or_else` and `transform`, values are bound and read as C++ types, and NULL and out-of-range integers are errors
@@ -22,6 +23,8 @@ include everything at once:
 
 namespace sql = sqlnx::sqlite;
 ```
+
+`sqlnx::sqlite` holds everything for SQLite, the only database sqlnx supports so far. This README calls it `sql`.
 
 ### 1. Open a database
 
@@ -167,8 +170,7 @@ target_link_libraries(my_app PRIVATE sqlnx::sqlite)
 
 The bundled SQLite and backports (expected-lite, and before C++17 string-view-lite and optional-lite) are installed
 with it. When sqlnx was built with one of the `SQLNX_USE_SYSTEM_*` options, the package finds those again in
-your build.
-Debug libraries carry a `d` suffix, so Debug and Release can be installed into the same prefix.
+your build. Debug libraries carry a `d` suffix, so Debug and Release can be installed into the same prefix.
 
 Or built along with your project, with CMake's `FetchContent`:
 
@@ -225,9 +227,9 @@ For an offline build, unpack the dependencies yourself and point CMake at them w
 | `cstring_view` | as text | like `string_view`, and always followed by a `'\0'`, so `c_str()` can go to C functions |
 | `const char*` | as text, or NULL for `nullptr` | not readable |
 | `nullptr` | NULL | not readable |
-| `sqlnx::sqlite::blob` (`std::vector<unsigned char>`) | as a blob | |
+| `sql::blob` (`std::vector<unsigned char>`) | as a blob | |
 | `std::vector<std::byte>` (C++17) | as a blob | |
-| `sqlnx::sqlite::zeroblob{size}` | as a blob of `size` zero bytes, without building it in memory | not readable |
+| `sql::zeroblob{size}` | as a blob of `size` zero bytes, without building it in memory | not readable |
 | `std::span<const std::byte>`, `std::span<const unsigned char>` (C++20) | as a blob, without copying it first | a view into SQLite's memory until the next step |
 | `std::span` of writable bytes, or with a fixed extent (C++20) | as a blob | not readable |
 | `std::u8string`, `std::u8string_view`, `u8cstring_view` (C++20) | as UTF-8 text | like their `char` counterparts |
@@ -235,12 +237,12 @@ For an offline build, unpack the dependencies yourself and point CMake at them w
 | `optional<T>` | NULL when empty | NULL becomes an empty optional |
 
 Reading NULL into anything other than `optional<T>` is an error. Your own types plug in by specializing
-`sqlnx::sqlite::value_traits`; [sqlnx/sqlite/value.hpp](include/sqlnx/sqlite/value.hpp) shows how.
+`sql::value_traits`; [sqlnx/sqlite/value.hpp](include/sqlnx/sqlite/value.hpp) shows how.
 
 ### Errors
 
-`sqlnx::sqlite::error` holds SQLite's extended result code and its message. Errors sqlnx finds itself use SQLite codes
-too, so one kind of check covers both.
+`sql::error` holds SQLite's extended result code and its message. Errors sqlnx finds itself use SQLite codes too, so
+one kind of check covers both.
 
 An ignored error is a compiler warning: every call that returns an `expected` is `[[nodiscard]]` from C++17 (and
 with Clang from C++11), so `db.execute("DELETE FROM t");` without looking at the result warns. Where ignoring it is
@@ -254,8 +256,8 @@ meant, say so: `static_cast<void>(db.execute("DELETE FROM t"));`. The chaining h
 | `nomem` | Out of memory, in SQLite or in sqlnx (see [Out of memory](#out-of-memory)) |
 | `misuse` | `prepare()`, `query()` or `execute(sql, args...)` was given no SQL statement, or more than one |
 
-`sqlnx::sqlite::on(code, handler)` handles one kind of error inside `or_else` and passes every other error on unchanged.
-`code` is either of these:
+`sql::on(code, handler)` handles one kind of error inside `or_else` and passes every other error on unchanged. `code`
+is either of these:
 
 - A primary code, such as `native::primary_code::constraint`, which matches every extended code under it.
 - An exact extended code, such as `native::extended_code::constraint_unique`.
@@ -359,9 +361,9 @@ for (sql::expected<std::string>& name : names | std::views::drop(2) | std::views
 - Inside a loop, `string_view` and the other views point into the current row. `first()` on a temporary, as in
   `db.query<sql::string_view>(sql).first()`, doesn't compile with them, since the statement ends before you could
   use the view: read a `std::string` or a blob, or keep the `results` in a variable. `all()` and `next()` never take
-  views, because each step ends the views of the row before. Your own
-  `value_traits` say they read a view with `static constexpr bool reads_view = true;`. The `first<T>()` chaining
-  step on a statement fresh from `prepare()` checks the same.
+  views, because each step ends the views of the row before. Your own `value_traits` say they read a view with
+  `static constexpr bool reads_view = true;`. The `first<T>()` chaining step on a statement fresh from `prepare()`
+  checks the same.
 
 For SQL whose rows you don't need, and for SQL you run many times:
 
@@ -702,8 +704,8 @@ for (sql::expected<std::tuple<std::string, int>>& user : select.rows<std::string
 
 ### Transactions
 
-`sqlnx::sqlite::in_transaction` runs a function in a transaction: it commits when the function returns a value and rolls
-back when it returns an error.
+`sql::in_transaction` runs a function in a transaction: it commits when the function returns a value and rolls back
+when it returns an error.
 
 ```cpp
 sql::expected<std::int64_t> id = sql::in_transaction(db, [&] {
@@ -713,8 +715,8 @@ sql::expected<std::int64_t> id = sql::in_transaction(db, [&] {
 });
 ```
 
-For more control, `sqlnx::sqlite::transaction::begin(db, mode)` gives a transaction object that rolls back when it goes
-out of scope unless `commit()` succeeded. `mode` is `transaction_mode::deferred` (the default), `immediate` or
+For more control, `sql::transaction::begin(db, mode)` gives a transaction object that rolls back when it goes out of
+scope unless `commit()` succeeded. `mode` is `transaction_mode::deferred` (the default), `immediate` or
 `exclusive`, as in SQL's `BEGIN`. When `commit()` fails, `active()` tells whether the transaction is still open: it
 is after a deferred constraint violation or `SQLITE_BUSY`, so you can fix the data or retry, while some other errors
 make SQLite roll back on its own. A transaction must not outlive its database.
@@ -784,21 +786,20 @@ Zero turns waiting off again, as it is when a database opens.
 
 ### Standard types or backports
 
-`sqlnx::sqlite::expected` is `std::expected` or expected-lite's, depending on `SQLNX_EXPECTED`, and
-`sqlnx::sqlite::string_view` and `sqlnx::sqlite::optional` are the C++17 ones or string-view-lite's and optional-lite's,
-depending on `SQLNX_CXX17_TYPES`. CMake decides once and passes the choice to everything that links sqlnx, so
-the library and your code always agree on which types the API uses. Write `sqlnx::sqlite::expected`,
-`sqlnx::sqlite::unexpected`, `sqlnx::sqlite::unexpect`, `sqlnx::sqlite::string_view`, `sqlnx::sqlite::optional` and
-`sqlnx::sqlite::nullopt`, and your code works with either.
+`sql::expected` is `std::expected` or expected-lite's, depending on `SQLNX_EXPECTED`, and `sql::string_view` and
+`sql::optional` are the C++17 ones or string-view-lite's and optional-lite's, depending on `SQLNX_CXX17_TYPES`. CMake
+decides once and passes the choice to everything that links sqlnx, so the library and your code always agree on which
+types the API uses. Write `sql::expected`, `sql::unexpected`, `sql::unexpect`, `sql::string_view`, `sql::optional`
+and `sql::nullopt`, and your code works with either.
 
 The backports convert from and to `std::string` like the standard types do, but not from or to `std::string_view` and
 `std::optional`: in a C++17 program built with `SQLNX_CXX17_TYPES=LITE`, convert explicitly.
 
 ## The native layer
 
-`sqlnx::sqlite::native::connection` and `sqlnx::sqlite::native::statement` own a `sqlite3*` and a `sqlite3_stmt*`. Their
-functions keep the C names (`prepare`, `step`, `bind_int64`, `column_text`, ...), return a `native::result`, and
-never throw. Differences from the C API:
+`sql::native::connection` and `sql::native::statement` own a `sqlite3*` and a `sqlite3_stmt*`. Their functions keep
+the C names (`prepare`, `step`, `bind_int64`, `column_text`, ...), return a `native::result`, and never throw.
+Differences from the C API:
 
 - Connections close with `sqlite3_close_v2`, so statements may outlive their connection.
 - Extended result codes are always on.
