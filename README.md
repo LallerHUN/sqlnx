@@ -252,7 +252,7 @@ meant, say so: `static_cast<void>(db.execute("DELETE FROM t"));`. The chaining h
 |---|---|
 | `done` | `first()` found no row |
 | `mismatch` | NULL read into a non-optional type, or an integer that doesn't fit |
-| `range` | The values don't match the statement: arguments in order that aren't one per parameter, a record parameter without a name or a field, a parameter `record_binder::done()` finds unbound, or a column name the statement doesn't have, a record field's included |
+| `range` | Values that don't fit the statement: arguments in order that aren't one per parameter, a record's parameter without a name or without a field, a parameter that `record_binder::done()` finds unbound, or a column name the statement doesn't have, also when a record field asks for it |
 | `nomem` | Out of memory, in SQLite or in sqlnx (see [Out of memory](#out-of-memory)) |
 | `misuse` | `prepare()`, `query()` or `execute(sql, args...)` was given no SQL statement, or more than one |
 
