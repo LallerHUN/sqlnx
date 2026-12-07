@@ -1,2 +1,11 @@
+# Every text file is LF, in the repository and in the working tree, whatever core.autocrlf says. A file with one line
+# ending throughout keeps it through edits; tools that rewrite lines (sed, scripts) used to leave CRLF files mixed.
+# Visual Studio, VS Code, clang-format, CMake and PowerShell all read LF.
+* text=auto eol=lf
+
 # Shell scripts run in Linux and WSL, where a CRLF line ending breaks them
 *.sh text eol=lf
+
+# cmd.exe misreads labels and long lines in batch files with LF endings
+*.bat text eol=crlf
+*.cmd text eol=crlf
