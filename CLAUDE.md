@@ -52,6 +52,7 @@ releases and `support/X.Y`.
 ## Where decisions live
 
 - What shipped and when: CHANGELOG.md. The rules a contributor must follow: CONTRIBUTING.md.
+- What is planned, open before 1.0 or set aside: `docs/roadmap.md`. Move an item out when it ships or is decided.
+- Why things are as they are, with dates: `docs/decisions.md`. A decision taken in a session goes there before the
+  session ends; a reversed one gets a new entry. Check it before reopening a question.
 - The guiding goal: easy to pick up, difficult to misuse; prefer a compile error over a documented rule.
-- The release plan, the open review findings and the maintainer's dated design decisions are not in the repository
-  yet (only in Claude's memory notes on this PC); they are to move into a `docs/` file of their own.
