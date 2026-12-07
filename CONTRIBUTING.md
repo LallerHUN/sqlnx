@@ -82,7 +82,7 @@ are for the implementation and stay out of the reference.
 | `src/impl_sqlnx.hpp` | The implementation files' single include. It only includes other headers. |
 | `tests/` | One test program per area (`native_test`, `typed_test`, ...). |
 | `examples/` | Programs shown in the README. CI builds and runs them, so keep them in step with the README. |
-| `docs/` | The Doxygen configuration of the API reference (see [The reference](#the-reference)), the [roadmap](docs/roadmap.md) and the [design decisions](docs/decisions.md). |
+| `docs/` | The Doxygen configuration of the API reference (see [The reference](#the-reference)), the roadmap (`roadmap.md`) and the design decisions (`decisions.md`). |
 | `tools/` | Scripts for contributors: `check.sh` and `check-msvc.ps1` run the CI jobs, `docs.sh` builds the reference. |
 
 A new declaration gets its own header, named after it, rather than being added to an unrelated one.
