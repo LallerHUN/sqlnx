@@ -42,6 +42,15 @@ directories are kept in `~/.cache/sqlnx-check`, so a second run only rebuilds wh
 Windows checkout (`wsl --cd /mnt/c/<path to sqlnx> -e bash tools/check.sh`); the builds still go to the Linux
 file system, where they are fast.
 
+On Windows, [tools/check-msvc.ps1](tools/check-msvc.ps1) does the same for the MSVC jobs (C++14, C++17 and C++23,
+Debug and Release, without exceptions, the install test and clang-format), with the compiler, CMake, Ninja and
+clang-format of the newest Visual Studio, into `build\msvc`:
+
+```shell
+powershell -ExecutionPolicy Bypass -File tools\check-msvc.ps1              # every job
+powershell -ExecutionPolicy Bypass -File tools\check-msvc.ps1 msvc14 format # only these; --list shows the names
+```
+
 ### The reference
 
 The [API reference](https://lallerhun.github.io/sqlnx/) is generated from the `///` comments in the headers by
@@ -73,8 +82,8 @@ are for the implementation and stay out of the reference.
 | `src/impl_sqlnx.hpp` | The implementation files' single include. It only includes other headers. |
 | `tests/` | One test program per area (`native_test`, `typed_test`, ...). |
 | `examples/` | Programs shown in the README. CI builds and runs them, so keep them in step with the README. |
-| `docs/` | The Doxygen configuration of the API reference (see [The reference](#the-reference)). |
-| `tools/` | Scripts for contributors: `check.sh` runs the CI jobs, `docs.sh` builds the reference. |
+| `docs/` | The Doxygen configuration of the API reference (see [The reference](#the-reference)), the [roadmap](docs/roadmap.md) and the [design decisions](docs/decisions.md). |
+| `tools/` | Scripts for contributors: `check.sh` and `check-msvc.ps1` run the CI jobs, `docs.sh` builds the reference. |
 
 A new declaration gets its own header, named after it, rather than being added to an unrelated one.
 
